@@ -47,10 +47,10 @@ Item {
             settled = false
             pulseBigAnim.stop()
             pulseBig.opacity = 0.0
-            pulseToggleBeat.stop();  pulseToggleBg.beatColor  = "#000000"
-            colorCycleBeat.stop();   colorCycleBg.beatColor   = "#000000"
-            soundToggleBeat.stop();  soundToggleBg.beatColor  = "#000000"
-            hapticToggleBeat.stop(); hapticToggleBg.beatColor = "#000000"
+            pulseToggle.reset()
+            colorCycle.reset()
+            soundToggle.reset()
+            hapticToggle.reset()
         }
     }
 
@@ -67,36 +67,18 @@ Item {
     function vh(p) { return boxHeight * p / 100 }
 
     // ── Upper-left: pulse visibility toggle ───────────────────────────────────
-    Item {
+    BeatToggle {
+        id: pulseToggle
         anchors.left:                 parent.left
         anchors.leftMargin:           Dims.w(16)
         anchors.verticalCenter:       parent.verticalCenter
         anchors.verticalCenterOffset: -page.vh(24)
         width: Dims.l(20); height: Dims.l(20)
         z: 2
-
-        Rectangle {
-            id: pulseToggleBg
-            anchors.fill: parent
-            radius:  width / 2
-            opacity: page.pulseVisible ? 0.7 : 0.2
-
-            property color beatColor: "#000000"
-            color: beatColor
-
-            SequentialAnimation {
-                id: pulseToggleBeat
-                ColorAnimation { target: pulseToggleBg; property: "beatColor"; to: page.pulseColor; duration: 150; easing.type: Easing.OutQuad }
-                ColorAnimation { target: pulseToggleBg; property: "beatColor"; to: "#000000";       duration: 350; easing.type: Easing.InQuad  }
-            }
-
-            Connections {
-                target: page.beatSource
-                onBeat: {
-                    if (page.settled && page.pulseVisible) pulseToggleBeat.restart()
-                }
-            }
-        }
+        active:     page.pulseVisible
+        settled:    page.settled
+        pulseColor: page.pulseColor
+        beatSource: page.beatSource
 
         Icon {
             anchors.centerIn: parent
@@ -105,52 +87,32 @@ Item {
             opacity: page.pulseVisible ? 1.0 : 0.7
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                var next = !page.pulseVisible
-                page.pulseVisibleSet(next)
-                if (!next) {
-                    pulseBigAnim.stop()
-                    pulseBig.opacity = 0.0
-                    pulseToggleBeat.stop()
-                    pulseToggleBg.beatColor = "#000000"
-                }
+        onClicked: {
+            var next = !page.pulseVisible
+            page.pulseVisibleSet(next)
+            if (!next) {
+                pulseBigAnim.stop()
+                pulseBig.opacity = 0.0
+                pulseToggle.reset()
             }
         }
     }
 
     // ── Upper-right: pulse color cycle ────────────────────────────────────────
-    Item {
+    BeatToggle {
+        id: colorCycle
         anchors.right:                parent.right
         anchors.rightMargin:          Dims.w(16)
         anchors.verticalCenter:       parent.verticalCenter
         anchors.verticalCenterOffset: -page.vh(24)
         width: Dims.l(20); height: Dims.l(20)
         z: 2
-
-        Rectangle {
-            id: colorCycleBg
-            anchors.fill: parent
-            radius:  width / 2
-            opacity: page.pulseVisible ? 0.55 : 0.1
-
-            property color beatColor: "#000000"
-            color: beatColor
-
-            SequentialAnimation {
-                id: colorCycleBeat
-                ColorAnimation { target: colorCycleBg; property: "beatColor"; to: page.pulseColor; duration: 150; easing.type: Easing.OutQuad }
-                ColorAnimation { target: colorCycleBg; property: "beatColor"; to: "#000000";       duration: 350; easing.type: Easing.InQuad  }
-            }
-
-            Connections {
-                target: page.beatSource
-                onBeat: {
-                    if (page.settled && page.pulseVisible) colorCycleBeat.restart()
-                }
-            }
-        }
+        active:        page.pulseVisible
+        activeOpacity: 0.55
+        idleOpacity:   0.1
+        settled:       page.settled
+        pulseColor:    page.pulseColor
+        beatSource:    page.beatSource
 
         Rectangle {
             anchors.centerIn: parent
@@ -160,45 +122,22 @@ Item {
             opacity: page.pulseVisible ? 0.9 : 0.6
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                page.colorIndexSet((page.colorIndex + 1) % page.pulseColors.length)
-            }
-        }
+        onClicked: page.colorIndexSet((page.colorIndex + 1) % page.pulseColors.length)
     }
 
     // ── Lower-left: sound toggle ──────────────────────────────────────────────
-    Item {
+    BeatToggle {
+        id: soundToggle
         anchors.left:                 parent.left
         anchors.leftMargin:           Dims.w(16)
         anchors.verticalCenter:       parent.verticalCenter
         anchors.verticalCenterOffset: page.vh(24)
         width: Dims.l(20); height: Dims.l(20)
         z: 2
-
-        Rectangle {
-            id: soundToggleBg
-            anchors.fill: parent
-            radius:  width / 2
-            opacity: page.soundActive ? 0.7 : 0.2
-
-            property color beatColor: "#000000"
-            color: beatColor
-
-            SequentialAnimation {
-                id: soundToggleBeat
-                ColorAnimation { target: soundToggleBg; property: "beatColor"; to: page.pulseColor; duration: 150; easing.type: Easing.OutQuad }
-                ColorAnimation { target: soundToggleBg; property: "beatColor"; to: "#000000";       duration: 350; easing.type: Easing.InQuad  }
-            }
-
-            Connections {
-                target: page.beatSource
-                onBeat: {
-                    if (page.settled && page.soundActive) soundToggleBeat.restart()
-                }
-            }
-        }
+        active:     page.soundActive
+        settled:    page.settled
+        pulseColor: page.pulseColor
+        beatSource: page.beatSource
 
         Icon {
             anchors.centerIn: parent
@@ -207,50 +146,26 @@ Item {
             opacity: page.soundActive ? 1.0 : 0.7
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                var next = !page.soundActive
-                page.soundActiveSet(next)
-                if (!next) {
-                    soundToggleBeat.stop()
-                    soundToggleBg.beatColor = "#000000"
-                }
-            }
+        onClicked: {
+            var next = !page.soundActive
+            page.soundActiveSet(next)
+            if (!next) soundToggle.reset()
         }
     }
 
     // ── Lower-right: haptic toggle ────────────────────────────────────────────
-    Item {
+    BeatToggle {
+        id: hapticToggle
         anchors.right:                parent.right
         anchors.rightMargin:          Dims.w(16)
         anchors.verticalCenter:       parent.verticalCenter
         anchors.verticalCenterOffset: page.vh(24)
         width: Dims.l(20); height: Dims.l(20)
         z: 2
-
-        Rectangle {
-            id: hapticToggleBg
-            anchors.fill: parent
-            radius:  width / 2
-            opacity: page.hapticActive ? 0.7 : 0.2
-
-            property color beatColor: "#000000"
-            color: beatColor
-
-            SequentialAnimation {
-                id: hapticToggleBeat
-                ColorAnimation { target: hapticToggleBg; property: "beatColor"; to: page.pulseColor; duration: 150; easing.type: Easing.OutQuad }
-                ColorAnimation { target: hapticToggleBg; property: "beatColor"; to: "#000000";       duration: 350; easing.type: Easing.InQuad  }
-            }
-
-            Connections {
-                target: page.beatSource
-                onBeat: {
-                    if (page.settled && page.hapticActive) hapticToggleBeat.restart()
-                }
-            }
-        }
+        active:     page.hapticActive
+        settled:    page.settled
+        pulseColor: page.pulseColor
+        beatSource: page.beatSource
 
         Icon {
             anchors.centerIn: parent
@@ -259,16 +174,10 @@ Item {
             opacity: page.hapticActive ? 1.0 : 0.7
         }
 
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {
-                var next = !page.hapticActive
-                page.hapticActiveSet(next)
-                if (!next) {
-                    hapticToggleBeat.stop()
-                    hapticToggleBg.beatColor = "#000000"
-                }
-            }
+        onClicked: {
+            var next = !page.hapticActive
+            page.hapticActiveSet(next)
+            if (!next) hapticToggle.reset()
         }
     }
 
