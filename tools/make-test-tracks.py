@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Synthetic drum tracks at known tempi for the BpmCore host test.
 
 Not music, but the patterns that trap tempo trackers: four-on-the-floor,

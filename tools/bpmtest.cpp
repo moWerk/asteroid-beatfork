@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Host test for BpmCore: feeds a 16 bit PCM WAV file through the detector as
 // the app would, and prints every 2 s result. Not part of the app package.
 // build: see tools/README
