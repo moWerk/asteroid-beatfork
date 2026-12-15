@@ -103,9 +103,9 @@ Item {
 
     function statusOrStats() {
         if (beatOffsetLocked)             return "locked"
-            if (turntableState === "braking") return "braking"
-                if (turntableState === "pushing") return "pushing"
-                    return statsText()
+        if (turntableState === "braking") return "braking"
+        if (turntableState === "pushing") return "pushing"
+        return statsText()
     }
 
     // ── Ring geometry ─────────────────────────────────────────────────────────
@@ -184,7 +184,7 @@ Item {
     Row {
         id: pauseIcon
         // SailfishOS: the pause zone is the lower part of the page, so the
-        // symbol sits in its middle, below the circle (mo, 2026-10-17)
+        // symbol sits in its middle, below the circle (the author, 2026-10-17)
         y: (parent.height / 2 + page.ringRadius + parent.height) / 2 - height / 2
         anchors.horizontalCenter:     pulseSmall.horizontalCenter
         spacing: Dims.l(4)
@@ -274,15 +274,15 @@ Item {
             target: page.beatSource
             onBeat: {
                 if (!page.settled) return
-                    pulseSmall.opacity = 1.0
-                    pulseSmallOff.interval = Math.round(30000 / page.bpmValue)
-                    pulseSmallOff.restart()
-                    page.indicatorPhase = (page.indicatorPhase + 1) % page.indicatorCount
+                pulseSmall.opacity = 1.0
+                pulseSmallOff.interval = Math.round(30000 / page.bpmValue)
+                pulseSmallOff.restart()
+                page.indicatorPhase = (page.indicatorPhase + 1) % page.indicatorCount
 
-                    var guard = Math.round(9000 / page.bpmValue)
-                    var now   = new Date().getTime()
-                    if (page.lastTap === 0 || (now - page.lastTap) > guard)
-                        page.acquireDot(0.0, false)
+                var guard = Math.round(9000 / page.bpmValue)
+                var now   = new Date().getTime()
+                if (page.lastTap === 0 || (now - page.lastTap) > guard)
+                    page.acquireDot(0.0, false)
             }
         }
     }
@@ -469,7 +469,7 @@ Item {
         text: page.bpmValue
         font {
             // SailfishOS: 10 % smaller and one weight lighter than on the
-            // watch (mo, 2026-10-05); the phone's width scaling made it heavy
+            // watch (the author, 2026-10-05); the phone's width scaling made it heavy
             pixelSize: page.bpmValue >= 100 ? Dims.l(32 * 0.9) : Dims.l(36 * 0.9)
             family:    "Noto Sans"
             styleName: "Condensed SemiBold"
@@ -591,18 +591,18 @@ Item {
         text: {
             var bpm = page.bpmValue
             if      (bpm < 60)  return "Largo"
-                else if (bpm < 66)  return "Larghetto"
-                    else if (bpm < 76)  return "Adagio"
-                        else if (bpm < 84)  return "Andante"
-                            else if (bpm < 96)  return "Andantino"
-                                else if (bpm < 108) return "Moderato"
-                                    else if (bpm < 120) return "Allegretto"
-                                        else if (bpm < 156) return "Allegro"
-                                            else if (bpm < 176) return "Vivace"
-                                                else if (bpm < 200) return "Presto"
-                                                    else                return "Prestissimo"
+            else if (bpm < 66)  return "Larghetto"
+            else if (bpm < 76)  return "Adagio"
+            else if (bpm < 84)  return "Andante"
+            else if (bpm < 96)  return "Andantino"
+            else if (bpm < 108) return "Moderato"
+            else if (bpm < 120) return "Allegretto"
+            else if (bpm < 156) return "Allegro"
+            else if (bpm < 176) return "Vivace"
+            else if (bpm < 200) return "Presto"
+            else                return "Prestissimo"
         }
-        // SailfishOS: 20 % smaller than on the watch (mo, 2026-10-05)
+        // SailfishOS: 20 % smaller than on the watch (the author, 2026-10-05)
         font { pixelSize: Dims.l(8 * 0.8); family: "Sail Sans Pro" }
         opacity: 0.8
     }

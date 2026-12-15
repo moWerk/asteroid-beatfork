@@ -62,7 +62,7 @@ Item {
     }
 
     // SailfishOS: the watch layout is a square; on the phone the buttons sit
-    // in the corners of a taller box, the spinner in its middle (mo, 2026-10-17).
+    // in the corners of a taller box, the spinner in its middle (the author, 2026-10-17).
     readonly property real boxHeight: Math.min(height, width * 1.7)
     function vh(p) { return boxHeight * p / 100 }
 

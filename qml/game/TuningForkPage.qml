@@ -241,7 +241,7 @@ Item {
         Item {
             id: forkButton
             anchors.centerIn: parent
-            // SailfishOS: closer to the page centre, the hint gets room (mo, 2026-10-17)
+            // SailfishOS: closer to the page centre, the hint gets room (the author, 2026-10-17)
             anchors.verticalCenterOffset: -Dims.l(10)
             width:  Dims.l(30)
             height: Dims.l(30)
@@ -422,7 +422,7 @@ Item {
         property real cents:   NaN
         // Smoothing: a held note wavers by tens of cents (voice, vibrato,
         // detection), the trend is what tuning needs. Each reading counts a
-        // third; after a gap the next one starts fresh (mo, 2026-10-17).
+        // third; after a gap the next one starts fresh (the author, 2026-10-17).
         readonly property real smoothing: 0.35
 
         // cents from the target, octave errors folded back

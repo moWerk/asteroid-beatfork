@@ -22,7 +22,7 @@
 static const int kSampleRate = 48000;
 static const double kAmplitude = 0.6;
 // SailfishOS: a phone speaker reproduces little below about 200 Hz, so a
-// pure sine for a bass or low guitar string is inaudible (mo, Jolla C2).
+// pure sine for a bass or low guitar string is inaudible (the author, Jolla C2).
 // Below kRichBelow the tone gets overtones up to kRichTop, falling off as
 // 1/k; the ear hears the fundamental from them (the missing fundamental),
 // so the pitch is the same. Higher tones stay a pure sine.
@@ -30,7 +30,7 @@ static const double kRichBelow = 250.0;
 static const double kRichTop = 4000.0;
 static const int kTableSize = 4096;
 // the overtone tone sounds much louder than a sine of the same peak on the
-// phone speaker; this brings it closer (mo, 2026-10-17: "a tad less loud")
+// phone speaker; this brings it closer (the author, 2026-10-17: "a tad less loud")
 static const double kRichGain = 0.7;
 
 SineDevice::SineDevice(QObject *parent)

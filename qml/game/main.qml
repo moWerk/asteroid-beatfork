@@ -33,7 +33,7 @@ import moWerk.PitchDetector 1.0
 // the titles at the top, a swipe moves between them. The ambience shows
 // through. TabView is private Silica API (fine for Chum, not for the store).
 Item {
-    id: app    // renamed from root — root is reserved, refers to delegate scope inside ListView
+    id: beatfork    // the loaded root; the window in harbour-asteroid-beatfork.qml is `app`
 
     anchors.fill: parent
 
@@ -59,7 +59,7 @@ Item {
     readonly property var tuneCategories: [
         //% "Concert pitch"
         { name: qsTrId("id-concert-pitch"),
-          items: strings(app.freqNames, app.freqModel) },
+          items: strings(beatfork.freqNames, beatfork.freqModel) },
         //% "Guitar"
         { name: qsTrId("id-guitar"),
           items: strings(["E2", "A2", "D3", "G3", "B3", "E4"],
@@ -95,7 +95,7 @@ Item {
     property var bpmModel: {
         var arr = []
         for (var i = bpmMin; i <= bpmMax; ++i) arr.push(i)
-            return arr
+        return arr
     }
 
     property var freqModel: [392, 415, 432, 440, 442, 444, 452]
@@ -138,7 +138,7 @@ Item {
         property bool sessionActive: false
         // SailfishOS: chosen audio source for tempo detection, -1 = off
         property int  listenSource:  typeof selftestListen !== "undefined" ? selftestListen : -1
-        // half or double of what the detector finds (mo, 2026-10-06): the
+        // half or double of what the detector finds (the author, 2026-10-06): the
         // metrical level is the hard part, 87.5 is often a 175 drum and bass.
         // Holds while listening; a new source or stopping resets it.
         property real listenFactor:  1.0
@@ -147,7 +147,7 @@ Item {
 
     function applyDetectedTempo() {
         var bpm = Math.round(BpmListener.tempo * page0State.listenFactor)
-        if (bpm >= app.bpmMin && bpm <= app.bpmMax
+        if (bpm >= beatfork.bpmMin && bpm <= beatfork.bpmMax
                 && BpmListener.confidence >= 50 && bpm !== bpmConfig.value)
             bpmConfig.value = bpm
     }
@@ -158,7 +158,7 @@ Item {
         target:   BpmListener
         property: "source"
         // (the test hook also listens with the phone locked)
-        value:    app.currentTab === 0
+        value:    beatfork.currentTab === 0
                   && (Qt.application.active
                       || (typeof selftestListen !== "undefined" && selftestListen >= 0))
                   ? page0State.listenSource : -1
@@ -168,7 +168,7 @@ Item {
     // the metronome then follows it (its phase is not aligned to the music).
     Connections {
         target: BpmListener
-        onResultChanged: app.applyDetectedTempo()
+        onResultChanged: beatfork.applyDetectedTempo()
     }
 
     // Test hook: log the input level once a second while listening
@@ -205,7 +205,7 @@ Item {
     Binding {
         target:   PitchListener
         property: "active"
-        value:    app.currentTab === 1 && page2State.detectMode && Qt.application.active
+        value:    beatfork.currentTab === 1 && page2State.detectMode && Qt.application.active
     }
 
     DisplayBlanking {
@@ -215,11 +215,7 @@ Item {
                          page2State.loopActive
     }
 
-    // Tick plays via ngfd (event beatfork-tick, shipped in events.d/) —
-    // QtMultimedia SoundEffect on Qt6 chops playback and holds the
-    // PulseAudio sink open permanently (battery drain), see the
-    // asteroid-launcher ngf migration.
-    // SailfishOS: the tick plays through ToneGen.tick(), a QAudioOutput
+    // The tick plays through ToneGen.tick(), a QAudioOutput
     // stream like the tuning fork. A SoundEffect stayed silent on the C2:
     // its PulseAudio sample stream was held paused ("corked") by the audio
     // policy. An ngfd event would need a system file and an ngfd restart.
@@ -264,32 +260,32 @@ Item {
         id: beatTimer
         interval:         Math.max(1, Math.round(60000 / bpmConfig.value))
         repeat:           true
-        running:          !app.beatOffsetLocked
+        running:          !beatfork.beatOffsetLocked
         triggeredOnStart: false
         onTriggered: {
-            app.beatFlash()
+            beatfork.beatFlash()
             // Apply offset only here — never via binding, never resets countdown
-            interval = Math.max(1, Math.round(60000 / bpmConfig.value) + app.beatOffset)
+            interval = Math.max(1, Math.round(60000 / bpmConfig.value) + beatfork.beatOffset)
         }
     }
 
     Connections {
         target: bpmConfig
         onValueChanged: {
-            beatTimer.interval = Math.max(1, Math.round(60000 / bpmConfig.value) + app.beatOffset)
+            beatTimer.interval = Math.max(1, Math.round(60000 / bpmConfig.value) + beatfork.beatOffset)
             beatTimer.restart()
         }
     }
 
-    // Decay — nudges offset toward 0 by 3ms every 80ms when not locked
+    // Decay — nudges offset toward 0 by 10 ms every 80 ms when not locked
     Timer {
         id: offsetDecayTimer
         interval: 80
         repeat:   true
-        running:  !app.beatOffsetLocked && app.beatOffset !== 0
+        running:  !beatfork.beatOffsetLocked && beatfork.beatOffset !== 0
         onTriggered: {
-            if      (app.beatOffset > 0) app.beatOffset = Math.max(0, app.beatOffset - 10) | 0
-                else if (app.beatOffset < 0) app.beatOffset = Math.min(0, app.beatOffset + 10) | 0
+            if      (beatfork.beatOffset > 0) beatfork.beatOffset = Math.max(0, beatfork.beatOffset - 10) | 0
+            else if (beatfork.beatOffset < 0) beatfork.beatOffset = Math.min(0, beatfork.beatOffset + 10) | 0
         }
     }
 
@@ -308,9 +304,9 @@ Item {
     signal beat()
 
     function beatFlash() {
-        app.beat()
+        beatfork.beat()
         if (page1State.soundActive)  tickSound.play()
-            if (page1State.hapticActive) hapticFeedback.play()
+        if (page1State.hapticActive) hapticFeedback.play()
     }
 
     TabView {
@@ -334,7 +330,7 @@ Item {
             }
         }
         // SailfishOS: the tuner made the fork page the richer one, so it
-        // comes second (mo, 2026-10-17)
+        // comes second (the author, 2026-10-17)
         model: [bpmTab, forkTab, metronomeTab]
     }
 
@@ -352,32 +348,32 @@ Item {
                 BpmDetectPage {
                     id: page0
                     anchors.fill:   parent
-                    pageActive:     app.currentTab === 0
+                    pageActive:     beatfork.currentTab === 0
                     bpmValue:       bpmConfig.value
-                    bpmMin:         app.bpmMin
-                    bpmMax:         app.bpmMax
-                    sessionBreakMs: app.sessionBreakMs
-                    pulseColor:     app.pulseColor
-                    beatSource:     app
+                    bpmMin:         beatfork.bpmMin
+                    bpmMax:         beatfork.bpmMax
+                    sessionBreakMs: beatfork.sessionBreakMs
+                    pulseColor:     beatfork.pulseColor
+                    beatSource:     beatfork
                     onBpmValueSet: {
                         // a tap takes over from listening
                         page0State.listenSource = -1
                         bpmConfig.value = bpm
-                        var interval  = Math.max(1, Math.round(60000 / bpmConfig.value) + app.beatOffset)
+                        var interval  = Math.max(1, Math.round(60000 / bpmConfig.value) + beatfork.beatOffset)
                         var elapsed   = new Date().getTime() - page0.lastPressTime
                         var remaining = Math.max(1, interval - (elapsed % interval))
                         beatTimer.interval = remaining
                         beatTimer.restart()
                     }
-                    tapDotColor:    app.pulseColors[(colorConfig.value + 1) % app.pulseColors.length]
-                    beatOffset:       app.beatOffset
-                    beatOffsetLocked: app.beatOffsetLocked
+                    tapDotColor:    beatfork.pulseColors[(colorConfig.value + 1) % beatfork.pulseColors.length]
+                    beatOffset:       beatfork.beatOffset
+                    beatOffsetLocked: beatfork.beatOffsetLocked
                     onBeatOffsetDelta: {
-                        app.beatOffset = Math.max(-300, Math.min(300, app.beatOffset + ms)) | 0
+                        beatfork.beatOffset = Math.max(-300, Math.min(300, beatfork.beatOffset + ms)) | 0
                     }
                     onBeatOffsetLockToggle: {
-                        app.beatOffsetLocked = !app.beatOffsetLocked
-                        if (!app.beatOffsetLocked) app.beatFlash()  // instant dot on release
+                        beatfork.beatOffsetLocked = !beatfork.beatOffsetLocked
+                        if (!beatfork.beatOffsetLocked) beatfork.beatFlash()  // instant dot on release
                     }
                     onSessionActiveChanged: page0State.sessionActive = sessionActive
                     listenSources:    BpmListener.sources
@@ -391,7 +387,7 @@ Item {
                     listenFactor:     page0State.listenFactor
                     onListenFactorSet: {
                         page0State.listenFactor = factor
-                        app.applyDetectedTempo()
+                        beatfork.applyDetectedTempo()
                     }
                 }
 
@@ -417,19 +413,19 @@ Item {
 
             MetronomePage {
                 anchors.fill:   parent
-                pageActive:     app.currentTab === 2
+                pageActive:     beatfork.currentTab === 2
                 bpmValue:       bpmConfig.value
-                bpmMin:         app.bpmMin
-                bpmMax:         app.bpmMax
-                bpmModelCount:  app.bpmModelCount
-                bpmModel:       app.bpmModel
+                bpmMin:         beatfork.bpmMin
+                bpmMax:         beatfork.bpmMax
+                bpmModelCount:  beatfork.bpmModelCount
+                bpmModel:       beatfork.bpmModel
                 colorIndex:     colorConfig.value
-                pulseColor:     app.pulseColor
-                pulseColors:    app.pulseColors
+                pulseColor:     beatfork.pulseColor
+                pulseColors:    beatfork.pulseColors
                 pulseVisible:   page1State.pulseVisible
                 soundActive:    page1State.soundActive
                 hapticActive:   page1State.hapticActive
-                beatSource:     app
+                beatSource:     beatfork
                 onPulseVisibleSet: page1State.pulseVisible = active
                 onSoundActiveSet:  page1State.soundActive  = active
                 onHapticActiveSet: page1State.hapticActive = active
@@ -451,11 +447,11 @@ Item {
 
             TuningForkPage {
                 anchors.fill: parent
-                pageActive:   app.currentTab === 1
-                categories:    app.tuneCategories
-                categoryIndex: Math.max(0, Math.min(app.tuneCategories.length - 1, categoryConfig.value))
+                pageActive:   beatfork.currentTab === 1
+                categories:    beatfork.tuneCategories
+                categoryIndex: Math.max(0, Math.min(beatfork.tuneCategories.length - 1, categoryConfig.value))
                 entryIndex:    entryConfig.value
-                pulseColor:    app.pulseColor
+                pulseColor:    beatfork.pulseColor
                 loopActive:    page2State.loopActive
                 detectMode:    page2State.detectMode
                 snap:          page2State.snap

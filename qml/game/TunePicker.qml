@@ -45,7 +45,7 @@ BackgroundItem {
     height: contentHeight + (menu.parent === menuAnchor ? menu.height : 0)
     // The list opens on this anchor below the text, not on the picker:
     // ContextMenu highlights its whole parent while it opens, which flashed
-    // over the label (mo, found in Benchymark 2026-10-17).
+    // over the label (the author, found in Benchymark 2026-10-17).
     onClicked: menu.open(menuAnchor)
 
     Item {
