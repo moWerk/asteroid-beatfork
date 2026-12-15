@@ -175,7 +175,6 @@ Item {
         anchors.verticalCenter:       parent.verticalCenter
         anchors.verticalCenterOffset: page.vh(24)
         width: Dims.l(20); height: Dims.l(20)
-        visible: DeviceSpecs.hasSpeaker
         z: 2
 
         Rectangle {
