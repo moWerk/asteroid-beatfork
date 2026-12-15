@@ -8,19 +8,21 @@ The app is the AsteroidOS watch app on `master`. This branch forks from it at `e
 
     git diff e3fbc5d sailfishos -- qml src rpm '*.pro' '*.desktop'
 
-Many port edits carry a `SailfishOS:` comment, but not all of them. Each commit message says what changed, why, and what was not checked, and ends with an LLMGD line grading it.
+Many port edits carry a `SailfishOS:` comment, but not all of them. Each commit message says what changed, why, and what was not checked, and ends with an LLMGD line grading it. The release history is in `CHANGELOG.md`.
 
 The port was written by an LLM (Claude), directed and tested by the author, who has not read the code. Everything here is a prototype until a reviewer owns it. That is the point of this file.
 
 ## Architecture
 
-This is the one port with compiled code, so it ships one package per architecture.
+This is the one port with compiled code, so it ships one package per architecture. Line counts as of the Unreleased entry in `CHANGELOG.md`.
 
-- `qml/harbour-asteroid-beatfork.qml`: the Silica `ApplicationWindow`. It loads the bundled Noto Sans Condensed (`qml/game/fonts/`), sizes `Dims` from the screen width, loads the app (`game/main.qml`) and draws the cover (the tempo).
-- `qml/game/Dims.qml`, `Label.qml`, `Icon.qml`, `CircularSpinner.qml`, `SpinnerDelegate.qml`, `DeviceSpecs.qml`: small stand-ins for AsteroidOS's `org.asteroid.controls` and `org.asteroid.utils` that the page content still uses. Each is a few dozen lines.
-- `qml/game/main.qml`: the app frame (a private Silica `TabView` with a `TabBar`, as in Jolla Clock), the beat clock (`beatTimer`), the settings, and the wiring to the C++ singletons. The pages are `BpmDetectPage.qml` (tap BPM, turntable nudge, auto detect controls), `TuningForkPage.qml` (tone and tuner, with `TunePicker.qml`) and `MetronomePage.qml`.
+- `qml/harbour-asteroid-beatfork.qml` (97 lines): the Silica `ApplicationWindow` (`id: app`). It loads the bundled Noto Sans Condensed (`qml/game/fonts/`), sizes `Dims` from the screen width, loads the app (`game/main.qml`) and draws the cover (the tempo).
+- `qml/game/main.qml` (466): the loaded root (`id: beatfork`). The app frame (a private Silica `TabView` with a `TabBar`, as in Jolla Clock), the beat clock (`beatTimer`), the settings, and the wiring to the C++ singletons.
+- The pages: `BpmDetectPage.qml` (740: tap BPM, turntable nudge, auto detect controls), `TuningForkPage.qml` (561: tone and tuner, with `TunePicker.qml`, 77) and `MetronomePage.qml` (234, its four corner buttons are `BeatToggle.qml`, 66).
+- `qml/game/Dims.qml`, `Label.qml`, `Icon.qml`, `CircularSpinner.qml`, `SpinnerDelegate.qml`: small stand-ins for AsteroidOS's `org.asteroid.controls` that the page content still uses. `Label` is white text sized by `Dims`, `Icon` tints an ionicons SVG with a `ColorOverlay` (the reason for `qt5-qtgraphicaleffects`).
+- `src/main.cpp` (89): registers the three C++ singletons and reads the test hooks.
 - `src/ToneGenerator.*` (`ToneGen` in QML):
-  - The tuning fork tone is a live sine with a raised-cosine envelope, through `QAudioOutput`.
+  - The tuning fork tone comes from a one-period wavetable with a raised-cosine envelope, through `QAudioOutput`; below 250 Hz with overtones so a phone speaker can play it.
   - The metronome tick is one persistent `QAudioOutput` stream (`TickDevice`) that plays silence between ticks. A `SoundEffect` was held paused ("corked") by SailfishOS's audio policy, and a new stream per tick played only once.
 - `src/BpmDetector.*` (`BpmListener` in QML): a `QAudioInput` on the microphone (`source.primary_input`) or the speaker monitor (`sink.primary_output.monitor`), at 48 kHz stereo. Whole 512-frame blocks go to the core. The clock is the sample count, not the wall clock.
 - `src/BpmCore.*`: plain C++, no Qt. A port of the author's Python detector, with the steps listed in the header:
@@ -28,11 +30,10 @@ This is the one port with compiled code, so it ships one package per architectur
   - envelope autocorrelation z-scores and family scoring pick the metrical level;
   - smoothing over 8 results, every 2 s;
   - 6 s of silence clears the result.
-- `3rdparty/aubio`: aubio 0.4.9 (GPL-3.0), only the parts the trackers need, compiled in through `aubio.pri`. See `README.SailfishOS` there.
+- `src/PitchDetector.*` (`PitchListener` in QML): the tuner's microphone input and aubio yinfast pitch detection (window 4096, hop 1024, median of 6 hops).
+- `3rdparty/aubio`: aubio 0.4.9 (GPL-3.0), only the parts the trackers and the tuner need, compiled in through `aubio.pri`. See `README.SailfishOS` there.
 - `tools/`: a host test harness for `BpmCore` and a generator for synthetic test tracks (`tools/README`).
-
-- `src/PitchDetector.*`: the tuner's microphone input and aubio yinfast pitch detection (window 4096, hop 1024, median of 6 hops). `SFOS_SELFTEST_PITCH` runs sines through it headless.
-- `src/ToneGenerator.*`: the tone, from a one-period wavetable; below 250 Hz with overtones so a phone speaker can play it.
+- `tests/test_static.py`: static checks, run with `python3 -m pytest -q tests/` (see below).
 
 ## Read these first
 
@@ -43,19 +44,32 @@ This is the one port with compiled code, so it ships one package per architectur
 
 ## Skim
 
-Stand-ins, icons, translations, packaging, the vendored aubio sources.
+Stand-ins, icons, translations, packaging, the vendored aubio sources. `i18n/` holds the watch's translations; the SailfishOS build uses `translations/harbour-asteroid-beatfork.ts` (English only).
 
 ## Worth questioning
 
-- The detection runs on the GUI thread. On a Jolla 1 it costs about 5 % of a core, and an autocorrelation over about 1875 lags runs every 2 s. A worker thread would be cleaner.
+- The detection runs on the GUI thread. On a Jolla 1 it cost about 5 % of a core, and an autocorrelation over about 1875 lags runs every 2 s. A worker thread would be cleaner.
+- `BpmDetector.cpp` and `PitchDetector.cpp` repeat the device choice, the format negotiation, start/stop and `onReadyRead()`. A shared audio-input helper would remove that.
 - `onReadyRead()` removes consumed bytes from the front of a `QByteArray` on every read.
-- Settings use the AsteroidOS dconf keys (`/asteroid/apps/beatfork/...`), not `/apps/harbour-asteroid-beatfork/...` as the other ports do now.
-- Test hooks read environment variables in `main.cpp`: `SFOS_SELFTEST_SHOT`, `_AUDIO` (audible), `_BPM_WAV` and `_LISTEN`.
-- `qt5-qtfeedback` (the haptic tick) is the only thing the Jolla Store validator rejects.
-- Detection on real music was tested by the author on a C2. On synthetic tracks, the original detector and this port give the same picks.
+- `beatTimer` runs whenever the beat offset is not locked, also in the background with sound, vibration and pulse off.
+- Settings use two dconf roots: the tempo and colour keep the watch's `/asteroid/apps/beatfork/...`, the tuning choice is under `/apps/harbour-asteroid-beatfork/...`. Moving the first two needs a one-time copy.
+- The pages use the watch's fixed colours (white text, black button fills), not `Theme`, so they are hard to read on a light ambience.
+- Licences: the watch files (`main.qml`, the three pages, `BeatToggle.qml`, `ToneGenerator.*`) are LGPL-2.1-or-later, the port's own files GPL-3.0-or-later, and the package is GPL-3.0-or-later because of aubio. The LGPL headers end with the GPL's "see the GNU General Public License" line, as in the watch template.
+- Test hooks read environment variables and are in the release binary on purpose; the device test scripts run them on installed packages:
+  - `SFOS_SELFTEST_BPM_WAV=<wav>`: tempo detection over a file, silent, exits;
+  - `SFOS_SELFTEST_PITCH=<Hz>[,<Hz>...]`: the tuner over sines, silent, exits;
+  - `SFOS_SELFTEST_AUDIO=1`: one tick, ticks and a second of tone (audible);
+  - `SFOS_SELFTEST_LISTEN=<source>`: listens at once and logs the level;
+  - `SFOS_SELFTEST_SHOT=<file>` (with `SFOS_SELFTEST_DELAY`): saves a window grab.
+- Jolla Store: the app is not meant for it. The validator refuses the `Sailfish.Silica.private` import (the `TabView`) and the `qt5-qtfeedback` Requires (the haptic tick). The spec states no SailfishOS 4.5 minimum, though 1.7.0 and later need it.
+- That the Microphone permission also covers the speaker monitor in the sandbox is inferred, not tried from the launcher (see the README).
 
 ## How it was tested
 
-By the author on a Jolla C2 (5.1), the Jolla Tablet (4.6) and a Jolla 1 (3.4), with the per-architecture packages. The BPM detector was also checked on the host against the original Python, using synthetic tracks (`tools/`).
+What the commit messages and the README record:
 
-There are no automated tests; the on-device checks are listed in the commit messages.
+- 1.5.0 to 1.6.0: the author used the app on a Jolla C2 (5.1). The WAV self-test gave the same numbers on the C2 (aarch64) and a Jolla 1 (armv7hl, 3.4). The BPM detector was also checked on the host against the original Python, using synthetic tracks (`tools/`).
+- 1.7.0 and 1.8.0: the author used all three tabs on a Jolla C2 (5.1) and set the layout; the pitch self-test hits 41.2 to 659.25 Hz within 0.1 cent. Not checked on the Jolla Tablet (4.6). 1.7.0 and later cannot run on 3.4.
+- 1.8.1: installed on the C2 and the tablet; the fix itself not yet looked at on a device.
+
+`tests/test_static.py` checks without building: qmllint (Qt 5) on every QML file, no ES6+ or Qt 5.15 syntax, `Sailfish.Silica.private` only in `main.qml`, every `qsTrId` with its `//%` text and the `.ts` in step, a licence header in every source file, every QML and C++ file named in this file, and the `.desktop`, sailjail, `.pro` and spec names in agreement with `main.cpp`. There are no QML behaviour tests; the on-device checks are listed in the commit messages.

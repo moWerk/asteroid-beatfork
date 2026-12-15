@@ -51,6 +51,8 @@ The nudge decays back to neutral automatically when you stop using it.
 
 ## Page 2 — Metronome
 
+On SailfishOS this is the third tab, after the Tuning Fork.
+
 Set the BPM using the circular spinner. Tap the pulse circle to start and stop the visual flash. Toggle the speaker icon for an audible tick and the haptic icon for vibration.
 
 The color theme cycles through 10 options using the palette button.
@@ -58,6 +60,8 @@ The color theme cycles through 10 options using the palette button.
 ---
 
 ## Page 3 — Tuning Fork
+
+On SailfishOS this is the second tab, with a tuner as well (see below).
 
 Select a reference frequency using the circular spinner. Long-press the tuning fork icon to play a continuous tone. The available frequencies are G4, Ab4, A4 Verdi (432 Hz), A4 Standard (440 Hz), A4 Orchestra (442 Hz), A4 High (444 Hz), and Bb4.
 
@@ -75,6 +79,7 @@ This page is only available on watches with a speaker.
 ## SailfishOS
 
 Reviewing the code? Start with [review-and-architecture-hints.md](review-and-architecture-hints.md).
+What changed in each SailfishOS version: [CHANGELOG.md](CHANGELOG.md).
 
 The `sailfishos` branch is the SailfishOS version, built for Sailfish OS
 5.1 on aarch64 and run on a Jolla C2. Since 1.7.0 the three pages are
@@ -248,3 +253,19 @@ self-test hits 41.2 to 659.25 Hz within 0.1 cent.
 Disclosure: LLMGD-3 · origin O1 (the author's feature idea and design, refined by him on a Jolla C2; LLM-implemented; checked by a self-test and by the author's use; self-graded)
 LLMGD: v0.3; assurance=A3; flags=U,T; origin={O0:.4,O1:.6}; origin_headline=O1; scope=feature(code+packaging+docs); graded-by=claude-opus-5-5; retrieval=author-side
 ```
+
+## Credits
+
+- BeatFork started as an AsteroidOS watch app by moWerk; the SailfishOS
+  version is a port of it. Ed Beroset fixed the choppy generated sound on
+  the watch.
+- [aubio](https://aubio.org) 0.4.9 by Paul Brossier and contributors
+  (GPL-3.0-or-later), built in for the tempo detection and the tuner.
+- Noto Sans Condensed by the Noto Project Authors (SIL Open Font License
+  1.1), from AsteroidOS's asteroid-fonts.
+- [ionicons](https://ionic.io/ionicons) by Ionic (MIT) and the AsteroidOS
+  watch icons.
+- Forum user nthn, for pointing out that Silica is more than a transparent
+  theme (1.7.0).
+- poetaster, for offering a code review, which led to
+  [review-and-architecture-hints.md](review-and-architecture-hints.md).
