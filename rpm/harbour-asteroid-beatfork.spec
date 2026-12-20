@@ -1,6 +1,6 @@
 Name:       harbour-asteroid-beatfork
 Summary:    BeatFork, BPM counter and detector, metronome and tuning fork
-Version:    1.8.1
+Version:    1.8.2
 Release:    1
 License:    GPLv3+
 URL:        https://github.com/moWerk/asteroid-beatfork

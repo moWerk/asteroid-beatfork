@@ -91,7 +91,7 @@ tabs, as in Jolla Clock (see below).
   QtFeedback.
 - The tuning fork tone is synthesised live as on the watch, through
   Qt 5's `QAudioOutput` instead of Qt 6's `QAudioSink`.
-- Install: `devel-su pkcon install-local harbour-asteroid-beatfork-1.8.0-1.<arch>.rpm`
+- Install: `devel-su pkcon install-local harbour-asteroid-beatfork-1.8.2-1.<arch>.rpm`
   (aarch64, armv7hl and i486, all for SailfishOS 4.5 and later; 1.6.0 is
   the last version for 3.4 and the Jolla 1).
 - Build: `mb2 -t SailfishOS-5.1.0.11-aarch64 build` with the Sailfish

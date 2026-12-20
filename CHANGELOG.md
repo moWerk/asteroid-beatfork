@@ -2,9 +2,10 @@
 
 Newest first. The SailfishOS versions of the `sailfishos` branch; the
 AsteroidOS watch app has its own versions on `master`. Tagged releases are
-`sfos-v<version>` on GitHub; 1.7.0 to 1.8.1 are not released yet.
+`sfos-v<version>` on GitHub; 1.7.0 to 1.8.1 were not released on their
+own, 1.8.2 brings them.
 
-## Unreleased
+## 1.8.2 (2026-12-20)
 
 Nothing changes on screen.
 
